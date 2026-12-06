@@ -12,8 +12,8 @@ using SupplyForge.Database;
 namespace SupplyForge.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260915181802_AddedCompanyIdToProduct")]
-    partial class AddedCompanyIdToProduct
+    [Migration("20261206012924_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -141,6 +141,9 @@ namespace SupplyForge.Migrations
                     b.Property<Guid>("ClientId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("timestamp with time zone");
 
@@ -155,6 +158,8 @@ namespace SupplyForge.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ClientId");
+
+                    b.HasIndex("CompanyId");
 
                     b.ToTable("Orders", (string)null);
                 });
@@ -401,6 +406,9 @@ namespace SupplyForge.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
@@ -512,7 +520,15 @@ namespace SupplyForge.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SupplyForge.Domain.Entities.Company", "Company")
+                        .WithMany("Orders")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Client");
+
+                    b.Navigation("Company");
                 });
 
             modelBuilder.Entity("SupplyForge.Domain.Entities.Shipment", b =>
@@ -591,6 +607,8 @@ namespace SupplyForge.Migrations
             modelBuilder.Entity("SupplyForge.Domain.Entities.Company", b =>
                 {
                     b.Navigation("Members");
+
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("SupplyForge.Domain.Entities.Order", b =>

@@ -480,6 +480,5 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
-< f o l d e r - n a m e > /  
- S u p p l y F o r g e . D e s k t o p /  
- 
+ 
+ SupplyForge.Desktop/
