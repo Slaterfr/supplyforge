@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 using SupplyForge.App.Interfaces;
+using SupplyForge.App.DTOs;
 
 namespace SupplyForge.Api.Controllers
 {
@@ -23,6 +25,7 @@ namespace SupplyForge.Api.Controllers
             return Ok(products);
         }
 
+        // [Authorize(Policy = "permissions.create")]
         [HttpPost]
         public async Task<IActionResult> CreateProduct([FromBody] ProductDTO product)
         {
@@ -34,7 +37,7 @@ namespace SupplyForge.Api.Controllers
             return CreatedAtAction(nameof(GetProducts), new { id = product.Name }, product);
         }
 
-        [HttpPut]
+        [HttpPut("{id}")]
         public async Task<IActionResult> UpdateProduct([FromRoute] Guid id, [FromBody] ProductDTO data)
         {
             if (data == null || id == Guid.Empty)
@@ -46,7 +49,7 @@ namespace SupplyForge.Api.Controllers
             return NoContent();
         }
 
-        [HttpDelete]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteProduct([FromRoute] Guid id)
         {
             if (id == Guid.Empty)

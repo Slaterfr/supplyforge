@@ -1,8 +1,9 @@
-﻿using SupplyForge.Infrastructure;
+using SupplyForge.Infrastructure;
 using SupplyForge.Domain.Entities;
 using SupplyForge.Database;
 using Microsoft.EntityFrameworkCore;
 using SupplyForge.App.Interfaces;
+using SupplyForge.App.DTOs;
 
 namespace SupplyForge.App.Services
 {

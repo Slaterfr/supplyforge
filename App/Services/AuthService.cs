@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SupplyForge.App.Interfaces;
 using SupplyForge.Database;
 using SupplyForge.Domain.Entities;
+using SupplyForge.App.DTOs;
 using BCrypt.Net;
 
 namespace SupplyForge.App.Services
@@ -128,7 +129,7 @@ namespace SupplyForge.App.Services
                     .Select(cm => new MembershipDTO
                     {
                         CompanyId = cm.CompanyId,
-                        CompanyName = "Company", // TODO: Incluir Company en la query cuando esté disponible
+                        CompanyName = cm.Company.Name, // TODO: Incluir Company en la query cuando esté disponible
                         RoleId = cm.Role.Id,
                         RoleName = cm.Role.Name
                     })
@@ -145,7 +146,7 @@ namespace SupplyForge.App.Services
 
                 // Generar JWT TEMPORAL (PreAuth Token)
                 var preAuthToken = await _jwtService.GeneratePreAuthTokenAsync(user);
-
+                
                 return new LoginResponseDTO
                 {
                     Success = true,
@@ -199,6 +200,7 @@ namespace SupplyForge.App.Services
                 // Validar que el usuario pertenezca a la compañía
                 var membership = await _context.CompanyMembers
                     .Include(cm => cm.Role)
+                    .Include(cm => cm.Company)
                     .FirstOrDefaultAsync(cm => cm.UserId == user.Id && cm.CompanyId == selectCompanyDto.CompanyId);
 
                 if (membership == null)
@@ -228,7 +230,7 @@ namespace SupplyForge.App.Services
                     Company = new CompanyInfoDTO
                     {
                         Id = selectCompanyDto.CompanyId,
-                        Name = "Company", // TODO: Obtener nombre de la compañía
+                        Name = membership.Company.Name, // TODO: Obtener nombre de la compañía
                         RoleId = membership.Role.Id,
                         RoleName = membership.Role.Name
                     }

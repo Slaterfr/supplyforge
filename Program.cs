@@ -6,7 +6,7 @@ using SupplyForge.Database;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-
+using SupplyForge.Domain.Policies;
 namespace SupplyForge
 {
     public class Program
@@ -23,13 +23,44 @@ namespace SupplyForge
 
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
+            var redisConfig = builder.Configuration.GetSection("Redis");
+
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseSqlServer(connectionString));
+            options.UseNpgsql(connectionString));
 
             // Registrar servicios
             builder.Services.AddScoped<IProductService, ProductService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<IJwtService, JwtService>();
+            builder.Services.AddScoped<ITelemetryService, TelemetryService>();
+            builder.Services.AddRedisCache(builder.Configuration);
+
+            builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+            builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
+
+            builder.Services.AddAuthorizationBuilder()
+            .AddPolicy("permissions.update", policy =>
+            policy.Requirements.Add(new PermissionPolicy("permissions.update")));
+            builder.Services.AddAuthorizationBuilder()
+            .AddPolicy("permissions.delete", policy =>
+            policy.Requirements.Add(new PermissionPolicy("permissions.delete")));
+            builder.Services.AddAuthorizationBuilder()
+            .AddPolicy("permissions.create", policy =>
+            policy.Requirements.Add(new PermissionPolicy("permissions.create")));
+            builder.Services.AddAuthorizationBuilder()
+            .AddPolicy("permissions.update", policy =>
+            policy.Requirements.Add(new PermissionPolicy("permissions.read")));
+
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowFrontend", policy =>
+                {
+                    policy.AllowAnyOrigin()
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
 
             // Configurar JWT
             var jwtSecret = builder.Configuration["Jwt:Secret"];
@@ -69,7 +100,9 @@ namespace SupplyForge
                 app.MapOpenApi();
             }
 
-            app.UseHttpsRedirection();
+            app.UseCors("AllowFrontend");
+
+            // app.UseHttpsRedirection();
 
             app.UseAuthentication();
             app.UseAuthorization();

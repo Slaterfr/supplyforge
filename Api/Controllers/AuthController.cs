@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using SupplyForge.App.Interfaces;
+using SupplyForge.App.DTOs;
 
 namespace SupplyForge.Api.Controllers
 {

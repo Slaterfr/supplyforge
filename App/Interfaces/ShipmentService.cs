@@ -1,5 +1,6 @@
-﻿using SupplyForge.App;
+using SupplyForge.App;
 using SupplyForge.Domain.Entities;
+using SupplyForge.App.DTOs;
 
 namespace SupplyForge.App.Interfaces
 {

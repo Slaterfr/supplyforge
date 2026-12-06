@@ -1,3 +1,5 @@
+using SupplyForge.App.DTOs;
+
 namespace SupplyForge.App.Interfaces
 {
     public interface IAuthService
